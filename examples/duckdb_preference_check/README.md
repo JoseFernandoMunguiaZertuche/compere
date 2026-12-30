@@ -7,9 +7,9 @@ using only the bundled `json` extension that `read_json_auto` loads.
 
 The exporter keeps a comparison even when one entity is missing, which can
 leave `chosen` or `rejected` empty. A pair is complete only when both
-`chosen` and `rejected` contain text after trimming whitespace; `null`, an
-empty string and a whitespace-only value count as incomplete. An empty
-`prompt` is valid and is not judged here.
+`chosen` and `rejected` contain text after trimming whitespace on both sides;
+`null`, an empty string and a whitespace-only value (spaces, tabs, CR or LF)
+count as incomplete. An empty `prompt` is valid and is not judged here.
 
 Files:
 
@@ -18,6 +18,8 @@ Files:
   third is incomplete (`rejected` is empty). The answers contain a dummy
   sentinel string only to check that it never appears in the summary.
 - `check.sql`: the aggregate query, printing only three counts.
+- `pairs_tab_rejected.jsonl`: the same rows with the third row's `rejected`
+  set to a tab (`\t`), for the whitespace check.
 - `pairs_missing_rejected.jsonl`: the same rows with the `rejected` field
   absent from the whole file, for the failure check.
 
@@ -27,6 +29,22 @@ From this directory, with the DuckDB CLI on `PATH`:
 
 ```bash
 duckdb -readonly -csv < check.sql
+```
+
+Expected output:
+
+```csv
+rows,complete_pairs,incomplete_pairs
+3,2,1
+```
+
+The same query handles tabs and newlines on either side. With the third row's
+`rejected` changed to a tab, it still counts the tab-only answer as
+incomplete:
+
+```bash
+sed 's/pairs\.jsonl/pairs_tab_rejected.jsonl/' check.sql \
+  | duckdb -readonly -csv
 ```
 
 Expected output:

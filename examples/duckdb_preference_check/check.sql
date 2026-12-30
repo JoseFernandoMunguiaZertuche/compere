@@ -1,7 +1,7 @@
 WITH pairs AS (
   SELECT
-    trim(coalesce(chosen, '')) AS chosen_text,
-    trim(coalesce(rejected, '')) AS rejected_text
+    trim(replace(replace(replace(coalesce(chosen, ''), chr(9), ' '), chr(10), ' '), chr(13), ' ')) AS chosen_text,
+    trim(replace(replace(replace(coalesce(rejected, ''), chr(9), ' '), chr(10), ' '), chr(13), ' ')) AS rejected_text
   FROM read_json_auto('pairs.jsonl', format = 'newline_delimited')
 )
 SELECT
